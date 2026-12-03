@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seam.dev/schemas/design-index.v1.json",
+  "title": "Seam design-index.json",
+  "description": "Facts about a repo's design system, generated from code (never hand-edited). DESIGN.md holds the prose; this file holds values, paths and overrides so the reviewer can look things up exactly.",
+  "type": "object",
+  "required": ["version", "generated", "sources", "maturity", "tokens", "components"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "generated": { "type": "string", "format": "date-time" },
+    "sources": {
+      "description": "Files the index was built from, with content hashes so regeneration can be skipped when nothing changed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "additionalProperties": false,
+        "properties": { "path": { "type": "string" }, "sha256": { "type": "string" } }
+      }
+    },
+    "maturity": {
+      "type": "object",
+      "required": ["level"],
+      "additionalProperties": false,
+      "properties": {
+        "level": { "enum": ["none", "partial", "mature"] },
+        "signals": { "type": "array", "items": { "type": "string" }, "description": "The 3-5 facts that decided the level (rulebook D-1)." },
+        "adoption": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "components": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of interactive call sites using ui components." },
+            "colorTokens": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of colour usages that are tokens." }
+          }
+        },
+        "categories": {
+          "description": "Status per category (rulebook D-2). Reviews enforce only categories with status 'system'.",
+          "type": "object",
+          "propertyNames": { "enum": ["color", "typography", "spacing", "radius", "elevation", "zIndex", "motion", "icons", "components"] },
+          "additionalProperties": { "enum": ["system", "implicit", "none"] }
+        }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "framework": { "type": "string" },
+        "tailwind": { "enum": ["3", "4", "none"] },
+        "kit": { "type": "string", "description": "shadcn, mui, chakra, … or none" },
+        "headless": { "type": "array", "items": { "type": "string" } },
+        "icons": { "type": "array", "items": { "type": "string" } },
+        "motion": { "type": "array", "items": { "type": "string" } },
+        "uiPath": { "type": "string", "description": "Where primitives live, e.g. src/components/ui" }
+      }
+    },
+    "lint": {
+      "description": "Measured lint facts (rulebook 10-detect step 1, 80-lint). Static reads of package.json, lint configs and local plugin sources; the linter is never run to produce this.",
+      "type": "object",
+      "properties": {
+        "linters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "enum": ["eslint", "oxlint", "biome"] },
+              "version": { "type": ["string", "null"] },
+              "versionSource": { "type": "string" },
+              "installed": { "type": "boolean" },
+              "declared": { "type": "string", "description": "The range package.json declares (an exact pin when it is a plain version)" },
+              "configs": { "type": "array", "items": { "type": "string" } },
+              "legacyConfig": { "type": "boolean" },
+              "scripts": { "type": "array", "items": { "type": "string" } },
+              "enforcedBy": { "type": "array", "items": { "type": "string" }, "description": "Scripts, lint-staged, husky hooks or CI workflows that run this linter" },
+              "maxWarnings": { "type": "integer", "description": "Lowest --max-warnings in a script that runs it (a ratchet; 0 = warnings fail too)" },
+              "localPlugins": { "type": "array", "items": { "type": "string" } },
+              "ignorePatterns": { "type": "array", "items": { "type": "string" }, "description": "Files the root config tells the linter to skip" },
+              "rulesOn": { "type": "integer" },
+              "extraConfigs": {
+                "type": "array",
+                "description": "Configs the repo runs in addition to the default one (-c / --config in a script, lint-staged, a hook or CI; or Seam's own design config). lint-facts runs each as its own pass (80-lint › LNT-1).",
+                "items": { "type": "object", "required": ["path"], "properties": {
+                  "path": { "type": "string" }, "flag": { "enum": ["-c", "--config"] }, "scripts": { "type": "array", "items": { "type": "string" } },
+                  "enforcedBy": { "type": "array", "items": { "type": "string" } }, "maxWarnings": { "type": "integer" },
+                  "localPlugins": { "type": "array", "items": { "type": "string" } }, "shadcn": { "type": "boolean" }, "note": { "type": "string" }, "rulesOn": { "type": "integer" }
+                } }
+              }
+            }
+          }
+        },
+        "tailwind": { "type": "object", "properties": { "major": { "type": "integer" }, "version": { "type": "string" } } },
+        "frameworks": { "type": "array", "items": { "enum": ["react", "vue", "svelte"] } },
+        "node": { "type": "string" },
+        "workspace": { "enum": ["pnpm", "package.json"], "description": "The repo root is a workspace root (install dev tools there with -w on pnpm)" },
+        "shadcnLint": {
+          "type": "object",
+          "properties": {
+            "status": { "enum": ["present", "installed", "available", "unavailable"] },
+            "version": { "type": "string" },
+            "registered": { "type": "array", "items": { "type": "string" } },
+            "configs": { "type": "array", "items": { "type": "string" }, "description": "Config files that register the plugin" },
+            "rules": { "type": "object", "additionalProperties": { "enum": ["error", "warn", "off"] } },
+            "host": { "enum": ["eslint", "oxlint"] },
+            "reasons": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "designRules": {
+          "type": "array",
+          "description": "Design-relevant rules the repo already turns on, mapped to Seam rule families (80-lint › LNT-5)",
+          "items": {
+            "type": "object",
+            "required": ["rule", "family"],
+            "properties": {
+              "rule": { "type": "string" },
+              "linter": { "type": "string" },
+              "severity": { "enum": ["error", "warn"] },
+              "family": { "enum": ["TOK", "CMP", "ST", "A11Y", "MO", "LAY", "CPY"] },
+              "seam": { "type": "array", "items": { "type": "string" } },
+              "description": { "type": "string" },
+              "implicit": { "type": "boolean" },
+              "config": { "type": "string", "description": "The additional config this rule is on in (absent: the linter's default config)" }
+            }
+          }
+        },
+        "enforcement": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["present", "available", "unavailable"] },
+            "via": { "type": "array", "items": { "type": "string" } },
+            "reasons": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "surfaces": {
+      "description": "Glob lists per surface (rulebook P-7). Mirrors DESIGN.md seam.surfaces.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "product": { "$ref": "#/$defs/globs" },
+        "marketing": { "$ref": "#/$defs/globs" },
+        "other": { "$ref": "#/$defs/globs" }
+      }
+    },
+    "tokens": { "type": "array", "items": { "$ref": "#/$defs/token" } },
+    "components": { "type": "array", "items": { "$ref": "#/$defs/component" } },
+    "patterns": { "type": "array", "items": { "$ref": "#/$defs/pattern" } },
+    "rules": {
+      "description": "Repo-specific rules from DESIGN.md Do's and Don'ts. The shared rulebook is not copied here.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "overrides": {
+      "description": "Mirror of the DESIGN.md Overrides table (rulebook OV-3).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/override" }
+    },
+    "debt": {
+      "description": "Known pre-existing issues recorded at detect time; never reviewed per PR (rulebook D-5).",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "globs": { "type": "array", "items": { "type": "string" } },
+    "token": {
+      "type": "object",
+      "required": ["name", "type", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "Dotted name, e.g. color.primary, motion.duration.hover" },
+        "tier": { "enum": ["primitive", "semantic", "component"] },
+        "type": { "enum": ["color", "dimension", "fontFamily", "fontWeight", "fontSize", "lineHeight", "letterSpacing", "shadow", "duration", "cubicBezier", "spring", "zIndex", "blur", "other"] },
+        "value": {
+          "description": "A literal, an alias like {color.neutral.12}, or per-mode values.",
+          "oneOf": [
+            { "type": ["string", "number"] },
+            {
+              "type": "object",
+              "required": ["light"],
+              "additionalProperties": false,
+              "properties": { "light": { "type": ["string", "number"] }, "dark": { "type": ["string", "number"] } }
+            }
+          ]
+        },
+        "css": { "type": "string", "description": "The CSS variable that anchors it in diffs, e.g. --primary" },
+        "tailwind": { "type": "array", "items": { "type": "string" }, "description": "Classes that resolve to it, e.g. bg-primary" },
+        "role": { "type": "string", "description": "What it is for. Also maps repo names to base roles (rulebook OV-7)." },
+        "usage": { "type": "array", "items": { "type": "string" }, "description": "Allowed uses: background, text, border, ring, …" },
+        "pairs": { "type": "array", "items": { "type": "string" }, "description": "Tokens it must contrast with, e.g. color.primary-foreground" },
+        "contrast": {
+          "type": "object",
+          "description": "Measured WCAG ratios against each pair, per mode (translucent colours composited first; null = not measurable).",
+          "additionalProperties": { "type": "object", "additionalProperties": { "type": ["number", "null"] } }
+        },
+        "source": { "type": "string", "description": "file:line where it is defined" },
+        "status": { "enum": ["ready", "experimental", "deprecated"] }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["name", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": "string" },
+        "role": { "type": "string", "description": "button, input, dialog, card, table, toast, empty-state, …" },
+        "layer": { "enum": ["primitive", "composition", "feature"] },
+        "base": { "type": "string", "description": "Headless primitive underneath, e.g. @radix-ui/react-dialog" },
+        "variants": {
+          "type": "object",
+          "description": "Variant axes and their values, from cva/tv.",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
+        "states": {
+          "type": "array",
+          "items": { "enum": ["hover", "focus-visible", "active", "disabled", "loading", "invalid", "read-only", "selected", "open", "empty", "no-results", "error", "success", "submitting", "fallback"] }
+        },
+        "missingStates": { "type": "array", "items": { "type": "string" }, "description": "Required for its type but absent (rulebook 30-review States)." },
+        "usage": { "type": "string", "description": "One line: when to use it." },
+        "replaces": { "type": "array", "items": { "type": "string" }, "description": "Old components or patterns it supersedes; reviewer points these to this component." },
+        "duplicates": { "type": "array", "items": { "type": "string" }, "description": "Files that duplicate its role (migration debt). Never a file this component composes, or that composes it." },
+        "composes": { "type": "array", "items": { "type": "string" }, "description": "Same-role components this one imports or renders (ProjectCard wraps components/ui/card.tsx): reuse, not duplication." },
+        "asChild": { "type": "boolean", "description": "Exposes an asChild prop (renders a different element via Slot)." },
+        "exports": { "type": "array", "items": { "type": "string" }, "description": "ui primitives: the other components the file exports (CardHeader, CardContent, …); SCREAMING_CASE constants never count." },
+        "status": { "enum": ["experimental", "ready", "deprecated"] },
+        "replacedBy": { "type": "string", "description": "Required when status is deprecated." },
+        "usages": { "type": "integer", "minimum": 0 }
+      },
+      "if": { "properties": { "status": { "const": "deprecated" } }, "required": ["status"] },
+      "then": { "required": ["replacedBy"] }
+    },
+    "pattern": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "e.g. collection-states, form, destructive-confirm" },
+        "uses": { "type": "array", "items": { "type": "string" }, "description": "Component names" },
+        "states": { "type": "array", "items": { "type": "string" } },
+        "rule": { "type": "string" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "level", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "level": { "enum": ["must", "should", "never"] },
+        "text": { "type": "string" },
+        "scope": { "type": "string", "description": "all, a surface, or a glob" },
+        "enforced": { "type": "boolean", "description": "A lint rule or test enforces it (allows block severity, rulebook P-6)." }
+      }
+    },
+    "override": {
+      "type": "object",
+      "required": ["rule", "change", "scope", "reason", "owner", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": { "type": "string", "description": "Rulebook ID, e.g. MO-3" },
+        "change": { "type": "string", "pattern": "^(off|severity (block|warn|suggest)|threshold .+|scope .+)$" },
+        "scope": { "type": "string" },
+        "reason": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string" },
+        "date": { "type": "string", "format": "date" }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# .github/workflows/seam-onboard.yml: run once from the Actions tab to get a DESIGN.md proposal for your repo.
+name: Seam onboarding
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: OWNER/seam-action@v1
+        id: seam
+        with:
+          command: onboard
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seam-proposal
+          path: ${{ steps.seam.outputs.proposal_dir }}

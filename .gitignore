@@ -1,0 +1,4 @@
+.seam/
+node_modules/
+.DS_Store
+LAUNCH.md

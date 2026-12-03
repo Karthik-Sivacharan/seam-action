@@ -1,0 +1,103 @@
+name: Seam Design Review
+description: A design engineer on every PR. Reviews UI changes against your design system and comments with exact fixes.
+author: Seam
+
+branding:
+  icon: layers
+  color: purple
+
+inputs:
+  anthropic_api_key:
+    description: Anthropic API key. Store it as a repository secret. Either this or claude_code_oauth_token is required.
+    required: false
+  claude_code_oauth_token:
+    description: Claude Code OAuth token (from `claude setup-token`) to bill a Claude Pro or Max plan instead of the API.
+    required: false
+  command:
+    description: "`review` (default) comments on the pull request. `onboard` writes a DESIGN.md proposal to .seam/proposal/ and changes nothing else."
+    required: false
+    default: review
+  base:
+    description: Base ref or SHA to review against. Defaults to the pull request's base commit.
+    required: false
+    default: ""
+  head:
+    description: Head ref or SHA to review. Defaults to the pull request's head commit.
+    required: false
+    default: ""
+  lint:
+    description: Also run the repo's own linter (ESLint, oxlint or Biome) on changed files and fold design-rule violations into the review. Install your dependencies in an earlier step.
+    required: false
+    default: "false"
+  comment:
+    description: Post the review as a pull request comment, updated in place on each push.
+    required: false
+    default: "true"
+  fail_on:
+    description: "When to fail the check: `blocker` (default) when the verdict is Blocked, `warning` when it is Blocked or Fix before merge, `never` to only comment."
+    required: false
+    default: blocker
+  model:
+    description: Claude model to run.
+    required: false
+    default: claude-opus-5-5
+  max_budget_usd:
+    description: Hard cap on model spend per run, in US dollars.
+    required: false
+    default: "10"
+  claude_code_version:
+    description: Claude Code CLI version to install from npm.
+    required: false
+    default: latest
+  github_token:
+    description: Token used to post the comment. Needs `pull-requests: write`.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  verdict:
+    description: "Ready, Ready · nits, Fix before merge, or Blocked (review only)."
+    value: ${{ steps.seam.outputs.verdict }}
+  findings:
+    description: Number of findings (review only).
+    value: ${{ steps.seam.outputs.findings }}
+  review_json:
+    description: Path to the review as JSON (review only).
+    value: ${{ steps.seam.outputs.review_json }}
+  review_md:
+    description: Path to the review comment as Markdown (review only).
+    value: ${{ steps.seam.outputs.review_md }}
+  proposal_dir:
+    description: Directory holding the onboarding proposal (onboard only).
+    value: ${{ steps.seam.outputs.proposal_dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Install Claude Code
+      shell: bash
+      run: npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      env:
+        CLAUDE_CODE_VERSION: ${{ inputs.claude_code_version }}
+
+    - name: Run Seam
+      id: seam
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/scripts/entrypoint.mjs"
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic_api_key }}
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude_code_oauth_token }}
+        SEAM_COMMAND: ${{ inputs.command }}
+        SEAM_BASE: ${{ inputs.base }}
+        SEAM_HEAD: ${{ inputs.head }}
+        SEAM_LINT: ${{ inputs.lint }}
+        SEAM_COMMENT: ${{ inputs.comment }}
+        SEAM_FAIL_ON: ${{ inputs.fail_on }}
+        SEAM_MODEL: ${{ inputs.model }}
+        SEAM_BUDGET: ${{ inputs.max_budget_usd }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}

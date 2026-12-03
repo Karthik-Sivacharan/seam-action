@@ -1,0 +1,37 @@
+# .github/workflows/seam-review.yml: also runs your own ESLint / oxlint / Biome rules on the changed files.
+name: Seam design review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+    paths: ["**/*.tsx", "**/*.jsx", "**/*.css", "**/*.vue", "**/*.svelte", "DESIGN.md", "tailwind.config.*", "components.json"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: seam-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Lint needs your dependencies installed. Swap in pnpm / yarn / bun as needed.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - uses: OWNER/seam-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          lint: true
+          fail_on: warning
