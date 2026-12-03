@@ -1,4 +1,4 @@
-![Seam reviewing a pull request: a hand-styled Save button fails contrast, and the fix is to use the existing Button component](https://raw.githubusercontent.com/Karthik-Sivacharan/seam-action/main/assets/hero.png)
+![Seam reviewing a pull request: a hand-styled Save button fails contrast, and the fix is to use the existing Button component](https://raw.githubusercontent.com/Karthik-Sivacharan/seam-action/main/assets/hero.png?v=2)
 
 # Seam Design Review
 
