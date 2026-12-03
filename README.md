@@ -56,7 +56,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: OWNER/seam-action@v1
+      - uses: Karthik-Sivacharan/seam-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
@@ -118,3 +118,7 @@ You pay Anthropic directly for the model calls. Cost grows with the size of the 
 **Can I use another LLM provider?** Not yet. Seam runs on Claude through Claude Code.
 
 **Does it push or change code?** No. It only comments, and `onboard` writes to `.seam/` inside the runner.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

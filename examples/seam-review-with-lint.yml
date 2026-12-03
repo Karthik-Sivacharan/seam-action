@@ -30,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - uses: OWNER/seam-action@v1
+      - uses: Karthik-Sivacharan/seam-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           lint: true
