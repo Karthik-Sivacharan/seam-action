@@ -4,7 +4,7 @@ author: Seam
 
 branding:
   icon: layers
-  color: purple
+  color: gray-dark
 
 inputs:
   anthropic_api_key:
