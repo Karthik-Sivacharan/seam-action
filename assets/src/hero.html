@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seam Design Review hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0d10;
+    --ink: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #a78bfa;
+    --card: #ffffff;
+    --card-ink: #1f2328;
+    --card-muted: #59636e;
+    --line: #d1d9e0;
+    --soft: #f6f8fa;
+    --block: #cf222e;
+    --warn: #9a6700;
+    --ok: #1a7f37;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 740px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(900px 600px at 78% 40%, rgba(124, 58, 237, 0.28), transparent 70%),
+      radial-gradient(600px 500px at 10% 110%, rgba(59, 130, 246, 0.14), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Geist", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    gap: 56px;
+    padding: 56px 72px 56px 88px;
+    align-items: center;
+  }
+  .mark { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+  .mark svg { width: 34px; height: 34px; }
+  h1 { font-size: 60px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; margin-top: 40px; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { margin-top: 24px; font-size: 21px; line-height: 1.5; color: var(--muted); max-width: 30ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+  .chip { font-size: 15px; color: #d4d4d8; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); padding: 7px 13px; border-radius: 999px; }
+
+  .card {
+    background: var(--card);
+    color: var(--card-ink);
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 30px 80px rgba(0,0,0,0.55), 0 8px 24px rgba(0,0,0,0.35);
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--soft); border-bottom: 1px solid var(--line); color: var(--card-muted); font-size: 14px; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #4f46e5); display: grid; place-items: center; }
+  .avatar svg { width: 14px; height: 14px; }
+  .head b { color: var(--card-ink); font-weight: 600; }
+  .bot { border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-size: 12px; }
+  .body { padding: 20px 24px 22px; }
+  .title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .verdict { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .pill.block { background: #ffebe9; color: var(--block); }
+  .pill.warn { background: #fff8c5; color: var(--warn); }
+  .summary { margin-top: 8px; color: #31373d; }
+
+  .finding { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .f-head { padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .f-head b { font-weight: 600; }
+  code, .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; }
+  .tag { background: #eff1f3; border-radius: 6px; padding: 1px 7px; color: var(--card-muted); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+  .side { padding: 14px; }
+  .side + .side { border-left: 1px solid var(--line); background: #fbfefc; }
+  .side:first-child { background: #fffbfb; }
+  .label { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--card-muted); }
+  .snippet { margin-top: 8px; font-family: "Geist Mono", monospace; font-size: 13px; line-height: 1.55; padding: 9px 11px; border-radius: 7px; }
+  .before .snippet { background: #ffebe9; color: #82071e; }
+  .after .snippet { background: #dafbe1; color: #116329; }
+  .render { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+  .btn-bad { background: #3b5bdb; color: #999; border-radius: 7px; padding: 6px 12px; font-size: 14px; font-weight: 500; }
+  .btn-good { background: oklch(0.55 0.2 260); color: #fff; border-radius: 6px; padding: 7px 16px; font-size: 14px; font-weight: 500; }
+  .ratio { font-family: "Geist Mono", monospace; font-size: 13px; font-weight: 500; }
+  .ratio.bad { color: var(--block); }
+  .ratio.good { color: var(--ok); }
+  .more { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; color: #31373d; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row .mono { color: var(--card-muted); }
+</style>
+</head>
+<body>
+  <section>
+    <div class="mark">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="#7c3aed"/>
+        <path d="M9 11.5h14M9 16h14M9 20.5h14" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+      </svg>
+      Seam
+    </div>
+    <h1>A design engineer on <em>every pull request.</em></h1>
+    <p class="sub">Reviews UI changes against your own tokens, components and lint rules, then comments with exact fixes.</p>
+    <div class="chips">
+      <span class="chip">Tokens</span>
+      <span class="chip">Components</span>
+      <span class="chip">States</span>
+      <span class="chip">Contrast</span>
+      <span class="chip">Your lint rules</span>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="head">
+      <span class="avatar"><svg viewBox="0 0 16 16" fill="none"><path d="M3 5.5h10M3 8h10M3 10.5h10" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/></svg></span>
+      <b>github-actions</b><span class="bot">bot</span> commented
+    </div>
+    <div class="body">
+      <div class="title">Seam design review</div>
+      <div class="verdict">Verdict: Blocked <span class="pill block">1 blocker</span><span class="pill warn">2 warnings</span></div>
+      <p class="summary">Using the existing <code>Button</code> fixes the contrast, the raw colours and the hand-rolled styling at once.</p>
+
+      <div class="finding">
+        <div class="f-head">
+          <b>Save label is 2.0:1 on its fill, below the 4.5:1 minimum</b>
+          <span class="tag mono">block</span><span class="tag mono">app/page.tsx:1</span>
+        </div>
+        <div class="compare">
+          <div class="side before">
+            <div class="label">Before</div>
+            <div class="snippet">&lt;button className="bg-[#3b5bdb]<br>&nbsp;&nbsp;text-[#999] rounded-[7px]"&gt;</div>
+            <div class="render"><span class="btn-bad">Save</span><span class="ratio bad">2.0 : 1</span></div>
+          </div>
+          <div class="side after">
+            <div class="label">After</div>
+            <div class="snippet">&lt;Button onClick={save}&gt;<br>&nbsp;&nbsp;Save&lt;/Button&gt;</div>
+            <div class="render"><span class="btn-good">Save</span><span class="ratio good">5.0 : 1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="more">
+        <div class="row"><span class="pill warn">warn</span> Raw <code>&lt;button&gt;</code> re-implements <code>components/ui/button.tsx</code></div>
+        <div class="row"><span class="pill warn">warn</span> <code>#3b5bdb</code> is a near-copy of <code>--primary</code> <span class="mono">ΔE 3.7</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

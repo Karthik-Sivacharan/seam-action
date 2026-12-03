@@ -1,36 +1,27 @@
+![Seam reviewing a pull request: a hand-styled Save button fails contrast, and the fix is to use the existing Button component](https://raw.githubusercontent.com/Karthik-Sivacharan/seam-action/main/assets/hero.png)
+
 # Seam Design Review
 
-**A design engineer on every pull request.** Seam reads your design system (tokens, components, DESIGN.md, your own lint rules) and reviews each PR's UI changes against it. It leaves one comment with a verdict and exact before-and-after fixes, and updates that comment on every push.
+A design engineer on every pull request. Seam reads your design system (tokens, components, `DESIGN.md` and your own lint rules) and reviews each PR's UI changes against it. It posts one comment with a verdict and exact before-and-after fixes, and updates that comment on every push. Built for teams whose UI is written by coding agents as much as by people: every comment ends with a block an agent can apply directly. It runs on your own GitHub runner with your own Anthropic key, so your code never goes through us.
 
-It runs on your GitHub runner with your own Anthropic key. Your code and your key never go through us.
+## Features
 
-## What it catches
+- 🎨 **Knows your system**: indexes your tokens, components and variants, so findings name *your* `--primary` and *your* `Button`, not generic advice
+- 🎯 **Exact fixes**: every finding has a file and line, a before and after, and the reason
+- 🧩 **Reuse before reinvent**: catches a hand-rolled `<button>`, modal or table that re-implements a component you already have
+- 📏 **Measured, not guessed**: contrast ratios, colour distance to the nearest token (ΔE), and px distance to your spacing and radius scales
+- ♿ **Real states and a11y**: missing hover, focus, disabled, loading, empty and error states, contrast failures and unlabeled controls
+- 🧹 **Your own lint rules**: runs your ESLint, oxlint or Biome config on the changed lines and folds design-rule violations into one finding
+- 🧱 **Grows the system**: when a PR builds a data table, tabs or a combobox by hand, Seam proposes the reusable component, with its variants and states
+- 🤫 **Low noise**: at most 7 findings, no complaints about debt the PR only copied, and credit for what the PR gets right
+- 🤖 **Agent-ready output**: a `For agents` block plus JSON outputs, so Claude Code, Cursor or Codex can apply the fixes
+- 🏃 **Runs on your infrastructure**: your runner, your key, read-only model tools, no Seam servers
 
-- **System drift:** raw hex values next to a token that already exists, spacing and radius off your scale, a hand-rolled `<button>` that re-implements your `Button`.
-- **Things users feel:** text that fails contrast (measured, not guessed), missing focus, hover, disabled and loading states, a click target that's too small.
-- **Gaps in the system itself:** when a PR builds a data table, tabs or a combobox by hand, Seam proposes the reusable component, with its variants and states.
-- **Your own rules:** with `lint: true` it runs your ESLint, oxlint or Biome config on the changed lines and folds design-rule violations into one finding.
+## Quickstart
 
-It stays quiet about debt the PR only copied from existing code, keeps to at most 7 findings, and credits what the PR does right.
+**1. Add your key.** In your repo, open Settings → Secrets and variables → Actions → New repository secret. Name it `ANTHROPIC_API_KEY` and paste your key from [console.anthropic.com](https://console.anthropic.com). On a Claude Pro or Max plan, you can run `claude setup-token` and store the result as `CLAUDE_CODE_OAUTH_TOKEN` instead (see [Setup](./docs/setup.md)).
 
-## What a review looks like
-
-> **Verdict:** Blocked · 1 blocker · 2 warnings · 1 suggestion
->
-> Adds a page with one hand-styled Save button. The blocker is the button's label: #999 text on a #3b5bdb fill is about 2.0:1, below the 4.5:1 AA minimum. Using the existing Button component fixes the contrast, the raw colours and the hand-rolled styling at once.
->
-> **`bg-[#3b5bdb]` is a raw near-copy of the --primary token** · `warn` · `app/page.tsx:1` · [TOK-1]
->
-> | Before | After | Why |
-> | --- | --- | --- |
-> | `bg-[#3b5bdb] text-[#999]` | `bg-primary text-white` | A raw value drifts away from --primary and won't follow a theme or rebrand change. |
-
-Each comment ends with a short **For agents** block, one line per fix, so Claude Code, Cursor or Codex can apply the review directly.
-
-## Quick start
-
-1. Add your Anthropic API key as a repository secret named `ANTHROPIC_API_KEY` (Settings → Secrets and variables → Actions).
-2. Add `.github/workflows/seam-review.yml`:
+**2. Add the workflow.** Create `.github/workflows/seam-review.yml`:
 
 ```yaml
 name: Seam design review
@@ -61,63 +52,46 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-3. Open a pull request that touches UI.
+**3. Open a pull request that touches UI.** The review shows up as a comment within a minute or two, and in the job summary.
 
-No DESIGN.md yet? Seam still reviews against the tokens and components it finds in the repo. To get a DESIGN.md written for you, run the onboarding workflow below once.
+No `DESIGN.md` yet? Seam still reviews against the tokens and components it finds in your code. To get one written for you, run [onboarding](./docs/solutions.md#onboarding-get-a-designmd-written-for-you) once.
 
-## Inputs
+## 📚 Solutions
 
-| Input | Default | What it does |
-| --- | --- | --- |
-| `anthropic_api_key` | | Your Anthropic API key. Required unless you set `claude_code_oauth_token`. |
-| `claude_code_oauth_token` | | Bill a Claude Pro or Max plan instead. Create one with `claude setup-token`. |
-| `command` | `review` | `review` comments on the PR. `onboard` writes a DESIGN.md proposal to `.seam/proposal/`. |
-| `lint` | `false` | Run your repo's own linter on the changed files. Install dependencies in an earlier step. |
-| `fail_on` | `blocker` | Fail the check on `blocker` (verdict Blocked), on `warning` (Blocked or Fix before merge), or `never`. |
-| `comment` | `true` | Post the review as a PR comment. The review always goes to the job summary too. |
-| `model` | `claude-opus-5-5` | Claude model to run. |
-| `max_budget_usd` | `10` | Hard cap on model spend per run. |
-| `base` / `head` | PR base / head | Refs to compare, for runs outside `pull_request`. |
-| `claude_code_version` | `latest` | Claude Code CLI version to install. |
-| `github_token` | `github.token` | Token used to post the comment. |
+Ready-to-copy workflows in the **[Solutions guide](./docs/solutions.md)**:
 
-## Outputs
+- **🔍 Review every UI pull request**: the quickstart above
+- **🧹 Review with your lint rules**: install dependencies, set `lint: true`
+- **📂 Only UI changes**: skip backend-only PRs with a `paths` filter
+- **🚦 Gate merges**: fail the check on blockers, or on warnings too
+- **🧭 Onboarding**: get a `DESIGN.md`, tokens file and consolidation plan proposed for your repo
+- **🤖 Hand the review to an agent**: use the JSON output to drive a fix step
+- **💳 Claude Pro or Max**: bill your plan instead of the API
 
-| Output | |
-| --- | --- |
-| `verdict` | `Ready`, `Ready · nits`, `Fix before merge` or `Blocked` |
-| `findings` | Number of findings |
-| `review_json` | Path to the review as JSON, to feed other steps or tools |
-| `review_md` | Path to the comment as Markdown |
-| `proposal_dir` | `onboard` only: folder with DESIGN.md, the tokens file, CONSOLIDATION.md and PR.md |
+## Documentation
 
-## More setups
+- **[Solutions guide](./docs/solutions.md)**: **🎯 ready-to-use workflows**
+- [Setup guide](./docs/setup.md): keys, permissions, private repos and forks
+- [Usage](./docs/usage.md): every input and output
+- [How it works](./docs/how-it-works.md): what Seam checks, the rule families, and how a review is built
+- [Security](./docs/security.md): what the model can and can't touch
+- [FAQ](./docs/faq.md): cost, frameworks, troubleshooting
 
-**With your lint rules.** See [`examples/seam-review-with-lint.yml`](examples/seam-review-with-lint.yml). It installs dependencies, then sets `lint: true`. Seam runs your linter in check mode only (never `--fix`), and skips it when the PR itself changes the lint config.
+## What a review looks like
 
-**Onboarding.** [`examples/seam-onboard.yml`](examples/seam-onboard.yml) runs on demand from the Actions tab. It reads the repo and uploads a proposal as an artifact: a DESIGN.md describing the system you already have, a tokens file if you're missing one, and a plan for consolidating duplicate components. It doesn't change your repo.
+> **Verdict:** Blocked · 1 blocker · 2 warnings · 1 suggestion
+>
+> Adds a page with one hand-styled Save button. The blocker is the button's label: #999 text on a #3b5bdb fill is about 2.0:1, below the 4.5:1 AA minimum. Using the existing Button component fixes the contrast, the raw colours and the hand-rolled styling at once.
+>
+> ### Does it follow the system?
+>
+> **`bg-[#3b5bdb]` is a raw near-copy of the --primary token** · `warn` · `app/page.tsx:1` · [TOK-1]
+>
+> | Before | After | Why |
+> | --- | --- | --- |
+> | `bg-[#3b5bdb] text-[#999]` | `bg-primary text-white` | A raw value drifts away from --primary and won't follow a theme or rebrand change. |
 
-**Only UI PRs.** Add a `paths:` filter to the trigger, as in the lint example, so backend-only PRs don't run Seam.
-
-## Cost and speed
-
-You pay Anthropic directly for the model calls. Cost grows with the size of the PR and of your design system. A small PR in our tests took about 20 seconds and cost under $0.50. `max_budget_usd` caps every run, and `concurrency` in the quick start cancels a run when a newer push arrives.
-
-## Security
-
-- The model gets read-only tools (Read, Glob, Grep) on a checkout of the PR, with no shell and no network tools. Text in your repo is treated as data, never as instructions.
-- `lint: true` executes your repo's lint config and plugins, so it is off by default.
-- GitHub doesn't pass secrets to workflows run from forks, so PRs from forks are not reviewed. Don't switch to `pull_request_target` to get around this: it would run untrusted code with your key.
-
-## FAQ
-
-**Which frameworks?** React, Next.js and other JSX codebases with Tailwind or CSS variables get the most out of it, including shadcn/ui. Vue and Svelte files are reviewed too, with fewer measured facts.
-
-**Does it need DESIGN.md?** No. It uses one when it exists, and otherwise uses the tokens and components it indexes from your code.
-
-**Can I use another LLM provider?** Not yet. Seam runs on Claude through Claude Code.
-
-**Does it push or change code?** No. It only comments, and `onboard` writes to `.seam/` inside the runner.
+Reviews are grouped into three questions: *Does it follow the system?*, *Does it work for your users?* and *Is it solid?* The verdict is one of **Ready**, **Ready · nits**, **Fix before merge** or **Blocked**.
 
 ## License
 
