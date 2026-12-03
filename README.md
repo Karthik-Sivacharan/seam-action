@@ -1,8 +1,8 @@
-![Seam reviewing a pull request: a hand-styled Save button fails contrast, and the fix is to use the existing Button component](https://raw.githubusercontent.com/Karthik-Sivacharan/seam-action/main/assets/hero.png?v=2)
+![Seam reviewing a pull request: a hand-styled Save button fails contrast, and the fix is to use the existing Button component](https://raw.githubusercontent.com/Karthik-Sivacharan/seam-action/main/assets/hero.png?v=3)
 
-# Seam Design Review
+# Seam Design Review for Claude
 
-A design engineer on every pull request. Seam reads your design system (tokens, components, `DESIGN.md` and your own lint rules) and reviews each PR's UI changes against it. It posts one comment with a verdict and exact before-and-after fixes, and updates that comment on every push. Built for teams whose UI is written by coding agents as much as by people: every comment ends with a block an agent can apply directly. It runs on your own GitHub runner with your own Anthropic key, so your code never goes through us.
+A design engineer on every pull request. Seam reads your design system (tokens, components, `DESIGN.md` and your own lint rules) and reviews each PR's UI changes against it. It posts one comment with a verdict and exact before-and-after fixes, and updates that comment on every push. Built for teams whose UI is written by coding agents as much as by people: every comment ends with a block an agent can apply directly. It runs on your own GitHub runner with Claude, using your own Anthropic API key or Claude Pro/Max plan, so your code never goes through us.
 
 ## Features
 

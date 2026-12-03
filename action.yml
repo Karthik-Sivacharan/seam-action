@@ -1,5 +1,5 @@
-name: Seam Design Review
-description: A design engineer on every PR. Reviews UI changes against your design system and comments with exact fixes.
+name: Seam Design Review for Claude
+description: A design engineer on every PR, powered by Claude. Reviews UI changes against your design system with exact fixes.
 author: Seam
 
 branding:
