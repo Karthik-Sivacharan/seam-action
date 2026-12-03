@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seam Design Review hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000;
+    --fg: #ededed;
+    --muted: #a1a1a1;
+    --subtle: #707070;
+    --line: #262626;
+    --line-strong: #333;
+    --surface: #0a0a0a;
+    --surface-2: #111;
+    --red: #ff6166;
+    --red-bg: rgba(255, 97, 102, 0.1);
+    --amber: #f1a10d;
+    --amber-bg: rgba(241, 161, 13, 0.1);
+    --green: #62c073;
+    --green-bg: rgba(98, 192, 115, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 800px; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Geist", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  /* Vercel-style frame: grid lines with + marks where they cross */
+  .grid { position: absolute; inset: 0; pointer-events: none; }
+  .grid .v, .grid .h { position: absolute; background: var(--line); }
+  .grid .v { top: 0; bottom: 0; width: 1px; }
+  .grid .h { left: 0; right: 0; height: 1px; }
+  .plus { position: absolute; width: 21px; height: 21px; transform: translate(-10px, -10px); }
+  .plus::before, .plus::after { content: ""; position: absolute; background: #5a5a5a; }
+  .plus::before { left: 10px; top: 0; width: 1px; height: 21px; }
+  .plus::after { top: 10px; left: 0; height: 1px; width: 21px; }
+
+  .wrap { position: absolute; left: 64px; right: 64px; top: 48px; bottom: 48px; display: grid; grid-template-columns: 600px 1fr; }
+  .left { padding: 0 56px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--line); }
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 14px; color: var(--muted); letter-spacing: 0.02em; }
+  h1 { font-size: 58px; line-height: 1.05; letter-spacing: -0.045em; font-weight: 600; margin-top: 22px; text-wrap: balance; }
+  .sub { margin-top: 22px; font-size: 20px; line-height: 1.55; color: var(--muted); max-width: 31ch; letter-spacing: -0.005em; }
+  .cmd { margin-top: 36px; display: inline-flex; align-items: center; gap: 12px; font-family: "Geist Mono", monospace; font-size: 15px; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; padding: 12px 16px; align-self: flex-start; }
+  .cmd .dollar { color: var(--subtle); }
+
+  .right { display: flex; align-items: center; justify-content: center; padding: 0 48px; background: radial-gradient(600px 360px at 50% 50%, rgba(255,255,255,0.045), transparent 70%); }
+  .card { width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; font-size: 15px; line-height: 1.5; box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 24px 64px rgba(0,0,0,0.6); }
+  .head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; background: #2a2a2a; border: 1px solid #3a3a3a; display: grid; place-items: center; }
+  .avatar svg { width: 12px; height: 12px; }
+  .head b { color: var(--fg); font-weight: 500; }
+  .bot { border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 7px; font-size: 12px; color: var(--muted); }
+  .body { padding: 20px 22px 22px; }
+  .title { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+  .verdict { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; padding: 1px 9px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+  .pill.block { background: var(--red-bg); color: var(--red); }
+  .pill.warn { background: var(--amber-bg); color: var(--amber); }
+  .summary { margin-top: 8px; color: var(--muted); }
+  code, .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; }
+  .summary code { color: var(--fg); }
+
+  .finding { margin-top: 18px; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+  .f-head { padding: 11px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+  .f-head b { font-weight: 500; }
+  .tag { border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 7px; color: var(--muted); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; }
+  .side { padding: 14px; }
+  .side + .side { border-left: 1px solid var(--line); }
+  .label { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.06em; }
+  .snippet { margin-top: 8px; font-family: "Geist Mono", monospace; font-size: 13px; line-height: 1.6; padding: 9px 11px; border-radius: 6px; }
+  .before .snippet { background: var(--red-bg); color: #ffb3b5; }
+  .after .snippet { background: var(--green-bg); color: #a6e3b1; }
+  .render { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+  .btn-bad { background: #3b5bdb; color: #999; border-radius: 7px; padding: 6px 12px; font-size: 14px; font-weight: 500; }
+  .btn-good { background: #ededed; color: #0a0a0a; border-radius: 6px; padding: 6px 14px; font-size: 14px; font-weight: 500; }
+  .ratio { font-family: "Geist Mono", monospace; font-size: 13px; }
+  .ratio.bad { color: var(--red); }
+  .ratio.good { color: var(--green); }
+  .more { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row code { color: var(--fg); }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="v" style="left:64px"></div>
+    <div class="v" style="left:664px"></div>
+    <div class="v" style="right:64px"></div>
+    <div class="h" style="top:48px"></div>
+    <div class="h" style="bottom:48px"></div>
+    <span class="plus" style="left:64px;top:48px"></span>
+    <span class="plus" style="left:1536px;top:48px"></span>
+    <span class="plus" style="left:64px;top:752px"></span>
+    <span class="plus" style="left:664px;top:48px"></span>
+    <span class="plus" style="left:664px;top:752px"></span>
+    <span class="plus" style="left:1536px;top:752px"></span>
+  </div>
+
+  <div class="wrap">
+    <section class="left">
+      <div class="eyebrow">GitHub Action · Powered by Claude</div>
+      <h1>A design engineer on every pull request.</h1>
+      <p class="sub">Reviews UI changes against your own tokens, components and lint rules, then comments with exact fixes.</p>
+      <div class="cmd"><span class="dollar">uses:</span> Karthik-Sivacharan/seam-action@v1</div>
+    </section>
+
+    <section class="right">
+      <div class="card">
+        <div class="head">
+          <span class="avatar"><svg viewBox="0 0 16 16" fill="none"><path d="M5 4.5 11 8l-6 3.5z" fill="#a1a1a1"/></svg></span>
+          <b>github-actions</b><span class="bot">bot</span> commented
+        </div>
+        <div class="body">
+          <div class="title">Seam design review</div>
+          <div class="verdict">Verdict: Blocked <span class="pill block">1 blocker</span><span class="pill warn">2 warnings</span></div>
+          <p class="summary">Using the existing <code>Button</code> fixes the contrast, the raw colours and the hand-rolled styling at once.</p>
+
+          <div class="finding">
+            <div class="f-head">
+              <b>Save label is 2.0:1 on its fill, below the 4.5:1 minimum</b>
+              <span class="tag mono">block</span><span class="tag mono">app/page.tsx:1</span>
+            </div>
+            <div class="compare">
+              <div class="side before">
+                <div class="label">Before</div>
+                <div class="snippet">&lt;button className="bg-[#3b5bdb]<br>&nbsp;&nbsp;text-[#999] rounded-[7px]"&gt;</div>
+                <div class="render"><span class="btn-bad">Save</span><span class="ratio bad">2.0 : 1</span></div>
+              </div>
+              <div class="side after">
+                <div class="label">After</div>
+                <div class="snippet">&lt;Button onClick={save}&gt;<br>&nbsp;&nbsp;Save&lt;/Button&gt;</div>
+                <div class="render"><span class="btn-good">Save</span><span class="ratio good">16.9 : 1</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="more">
+            <div class="row"><span class="pill warn">warn</span> Raw <code>&lt;button&gt;</code> re-implements <code>components/ui/button.tsx</code></div>
+            <div class="row"><span class="pill warn">warn</span> <code>#3b5bdb</code> is a near-copy of <code>--primary</code> <span class="mono">ΔE 3.7</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
